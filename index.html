@@ -1,0 +1,397 @@
+
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101b2c">
+<title>VENEXT Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f8;color:#172235;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#101b2c;color:white;padding:25px 20px 22px}
+header small{color:#9baac0;letter-spacing:2px;font-size:11px}
+header h1{margin:8px 0 3px;font-size:27px}
+header p{margin:0;color:#aab8ca;font-size:13px}
+main{padding:17px 15px 100px;max-width:650px;margin:auto}
+nav{display:flex;overflow-x:auto;background:white;border-bottom:1px solid #ddd;position:sticky;top:0;z-index:5}
+nav button{flex:1;min-width:75px;border:0;background:white;padding:14px 8px;color:#667085;font-size:12px}
+nav button.active{color:#1478d4;border-bottom:3px solid #1478d4;font-weight:700}
+h2{font-size:21px;margin:12px 0 15px}
+h3{font-size:16px;margin:0 0 12px}
+.card{background:white;border-radius:14px;padding:17px;margin-bottom:13px;box-shadow:0 2px 9px #1722350b}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+.stat span{font-size:12px;color:#7a8494}
+input,select,textarea{width:100%;padding:13px;border:1px solid #dce1e8;border-radius:9px;font-size:15px;background:white;margin:5px 0 12px;color:#172235}
+label{font-size:12px;color:#667085;font-weight:600}
+.btn{border:0;border-radius:9px;background:#1478d4;color:white;padding:13px 16px;font-weight:600;font-size:14px;cursor:pointer}
+.btn.secondary{background:#eaf1f8;color:#24547e}
+.btn.danger{background:#fff0f0;color:#c03939}
+.btn.full{width:100%}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{border-bottom:1px solid #edf0f3;padding:13px 0}
+.item:last-child{border:0}
+.item strong{display:block;font-size:15px}
+.item small{color:#778397;display:block;margin-top:5px}
+.tag{display:inline-block;background:#e8f3ff;color:#176bb2;padding:4px 8px;border-radius:20px;font-size:11px}
+.muted{color:#7b8797;font-size:13px}
+.hidden{display:none!important}
+.empty{text-align:center;padding:30px 10px;color:#8b96a5}
+textarea{min-height:75px}
+footer{text-align:center;color:#a0a9b5;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<small>VENEXT • POOL SERVICES</small>
+<h1>VENEXT Manager</h1>
+<p>Pool management system</p>
+</header>
+
+<nav id="nav">
+<button class="active" data-tab="home">Pregled</button>
+<button data-tab="clients">Klijenti</button>
+<button data-tab="visits">Čišćenja</button>
+<button data-tab="water">Voda</button>
+<button data-tab="finance">Financije</button>
+</nav>
+
+<main>
+<section id="home">
+<h2>Pregled poslovanja</h2>
+<div class="stats">
+<div class="card stat"><span>Klijenti</span><strong id="sClients">0</strong></div>
+<div class="card stat"><span>Posjete</span><strong id="sVisits">0</strong></div>
+<div class="card stat"><span>Prihodi</span><strong id="sIncome">0 €</strong></div>
+<div class="card stat"><span>Troškovi</span><strong id="sCosts">0 €</strong></div>
+</div>
+<div class="card">
+<h3>Brze radnje</h3>
+<div class="actions">
+<button class="btn" onclick="showTab('clients');clientForm()">+ Novi klijent</button>
+<button class="btn secondary" onclick="showTab('visits');visitForm()">+ Novo čišćenje</button>
+<button class="btn secondary" onclick="showTab('water');waterForm()">+ Mjerenje vode</button>
+</div>
+</div>
+<div class="card">
+<h3>Posljednje aktivnosti</h3>
+<div id="recent" class="muted">Još nema aktivnosti.</div>
+</div>
+</section>
+
+<section id="clients" class="hidden">
+<h2>Klijenti i bazeni</h2>
+<button class="btn full" onclick="clientForm()">+ Dodaj klijenta</button>
+<div id="clientFormBox" class="card hidden">
+<h3 id="clientFormTitle">Novi klijent</h3>
+<input type="hidden" id="cId">
+<label>Ime klijenta / naziv vile</label>
+<input id="cName" placeholder="Ime ili naziv objekta">
+<label>Adresa</label>
+<input id="cAddress" placeholder="Adresa bazena">
+<label>Telefon</label>
+<input id="cPhone" placeholder="+385...">
+<label>Volumen bazena (m³)</label>
+<input id="cVolume" type="number" placeholder="50">
+<label>Tip opreme</label>
+<input id="cEquipment" placeholder="Hayward, Zodiac...">
+<label>Cijena održavanja (€ / mjesec)</label>
+<input id="cPrice" type="number" placeholder="250">
+<label>Napomene</label>
+<textarea id="cNotes" placeholder="Posebne informacije..."></textarea>
+<div class="actions">
+<button class="btn" onclick="saveClient()">Spremi</button>
+<button class="btn secondary" onclick="closeForms()">Odustani</button>
+</div>
+</div>
+<input id="clientSearch" placeholder="Pretraži klijente..." oninput="renderClients()">
+<div id="clientList"></div>
+</section>
+
+<section id="visits" class="hidden">
+<h2>Evidencija čišćenja</h2>
+<button class="btn full" onclick="visitForm()">+ Evidentiraj čišćenje</button>
+<div id="visitFormBox" class="card hidden">
+<h3>Novo čišćenje</h3>
+<label>Klijent</label>
+<select id="vClient"></select>
+<label>Datum</label>
+<input id="vDate" type="date">
+<label>Obavljeni radovi</label>
+<textarea id="vWork" placeholder="Usisavanje, košarice, filter..."></textarea>
+<label>Vrijeme rada (sati)</label>
+<input id="vHours" type="number" step="0.25">
+<label>Napomene</label>
+<textarea id="vNotes"></textarea>
+<button class="btn full" onclick="saveVisit()">Spremi čišćenje</button>
+<button class="btn secondary full" style="margin-top:8px" onclick="closeForms()">Odustani</button>
+</div>
+<div id="visitList"></div>
+</section>
+
+<section id="water" class="hidden">
+<h2>Kontrola kvalitete vode</h2>
+<button class="btn full" onclick="waterForm()">+ Novo mjerenje</button>
+<div id="waterFormBox" class="card hidden">
+<h3>Mjerenje vode</h3>
+<label>Klijent / bazen</label>
+<select id="wClient"></select>
+<label>Datum</label>
+<input id="wDate" type="date">
+<label>pH</label>
+<input id="wPH" type="number" step="0.01" placeholder="7.2">
+<label>Slobodni klor (ppm)</label>
+<input id="wChlorine" type="number" step="0.1" placeholder="1.0">
+<label>Alkalitet (ppm)</label>
+<input id="wAlk" type="number" placeholder="100">
+<label>Temperatura (°C)</label>
+<input id="wTemp" type="number" step="0.1">
+<label>Napomene / dodana kemija</label>
+<textarea id="wNotes"></textarea>
+<button class="btn full" onclick="saveWater()">Spremi mjerenje</button>
+<button class="btn secondary full" style="margin-top:8px" onclick="closeForms()">Odustani</button>
+</div>
+<div id="waterList"></div>
+</section>
+
+<section id="finance" class="hidden">
+<h2>Financije</h2>
+<div class="stats">
+<div class="card stat"><span>Prihodi</span><strong id="fIncome">0 €</strong></div>
+<div class="card stat"><span>Troškovi</span><strong id="fCosts">0 €</strong></div>
+</div>
+<button class="btn full" onclick="financeForm()">+ Dodaj transakciju</button>
+<div id="financeFormBox" class="card hidden">
+<h3>Nova transakcija</h3>
+<label>Vrsta</label>
+<select id="fType"><option value="income">Prihod</option><option value="cost">Trošak</option></select>
+<label>Opis</label>
+<input id="fDescription" placeholder="Održavanje, kemija, gorivo...">
+<label>Iznos (€)</label>
+<input id="fAmount" type="number" step="0.01">
+<label>Datum</label>
+<input id="fDate" type="date">
+<label>Klijent (opcionalno)</label>
+<select id="fClient"><option value="">Bez klijenta</option></select>
+<button class="btn full" onclick="saveFinance()">Spremi transakciju</button>
+<button class="btn secondary full" style="margin-top:8px" onclick="closeForms()">Odustani</button>
+</div>
+<div id="financeList"></div>
+</section>
+
+<section id="settings" class="hidden">
+<h2>Postavke i sigurnosna kopija</h2>
+<div class="card">
+<h3>Sigurnosna kopija</h3>
+<p class="muted">Izvezi sve podatke u JSON datoteku i spremi je u aplikaciju Datoteke na iPhoneu.</p>
+<button class="btn full" onclick="backup()">Izvezi backup</button>
+<label style="display:block;margin-top:18px">Vrati postojeću kopiju</label>
+<input type="file" id="backupFile" accept=".json,application/json">
+<button class="btn secondary full" onclick="restore()">Uvezi backup</button>
+</div>
+<div class="card">
+<h3>Podaci</h3>
+<p class="muted">Podaci se čuvaju lokalno u pregledniku ovog uređaja.</p>
+<button class="btn danger full" onclick="clearData()">Obriši sve podatke</button>
+</div>
+</section>
+
+<footer>VENEXT MANAGER • Verzija 1.0</footer>
+</main>
+
+<script>
+const KEY="venext_manager_v1";
+let db={clients:[],visits:[],water:[],finance:[]};
+
+function load(){
+ try{
+ const saved=localStorage.getItem(KEY);
+ if(saved) db=JSON.parse(saved);
+ }catch(e){alert("Greška pri učitavanju podataka.");}
+}
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+ render();
+}
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function money(n){return Number(n||0).toLocaleString("hr-HR",{maximumFractionDigits:2})+" €";}
+function today(){return new Date().toISOString().slice(0,10);}
+function clientName(id){return db.clients.find(c=>c.id===id)?.name||"Obrisani klijent";}
+function showTab(tab){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(tab).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ closeForms();
+ render();
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+function closeForms(){
+ document.querySelectorAll("#clientFormBox,#visitFormBox,#waterFormBox,#financeFormBox").forEach(x=>x.classList.add("hidden"));
+}
+function fillSelect(id){
+ const el=document.getElementById(id);
+ if(!el)return;
+ const first=id==="fClient"?'<option value="">Bez klijenta</option>':'<option value="">Odaberi klijenta</option>';
+ el.innerHTML=first+db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+}
+
+function clientForm(id){
+ closeForms();
+ const c=db.clients.find(x=>x.id===id)||{};
+ document.getElementById("clientFormBox").classList.remove("hidden");
+ document.getElementById("clientFormTitle").textContent=id?"Uredi klijenta":"Novi klijent";
+ ["cId","cName","cAddress","cPhone","cVolume","cEquipment","cPrice","cNotes"].forEach((k,i)=>{
+ document.getElementById(k).value=[c.id||"",c.name||"",c.address||"",c.phone||"",c.volume||"",c.equipment||"",c.price||"",c.notes||""][i];
+ });
+ document.getElementById("clientFormBox").scrollIntoView({behavior:"smooth"});
+}
+function saveClient(){
+ const name=document.getElementById("cName").value.trim();
+ if(!name)return alert("Unesi ime klijenta.");
+ const id=document.getElementById("cId").value;
+ const c={id:id||String(Date.now()),name,
+ address:document.getElementById("cAddress").value,
+ phone:document.getElementById("cPhone").value,
+ volume:document.getElementById("cVolume").value,
+ equipment:document.getElementById("cEquipment").value,
+ price:document.getElementById("cPrice").value,
+ notes:document.getElementById("cNotes").value};
+ if(id)db.clients=db.clients.map(x=>x.id===id?c:x);
+ else db.clients.push(c);
+ closeForms();save();
+}
+function deleteClient(id){
+ if(!confirm("Obrisati ovog klijenta?"))return;
+ db.clients=db.clients.filter(c=>c.id!==id);save();
+}
+function renderClients(){
+ const q=(document.getElementById("clientSearch")?.value||"").toLowerCase();
+ const arr=db.clients.filter(c=>(c.name+" "+c.address).toLowerCase().includes(q));
+ document.getElementById("clientList").innerHTML=arr.length?arr.map(c=>`
+ <div class="card">
+ <strong>${esc(c.name)}</strong><span class="tag">${esc(c.volume||"—")} m³</span>
+ <p class="muted">${esc(c.address)} ${c.phone?" • "+esc(c.phone):""}</p>
+ <p class="muted">Održavanje: ${money(c.price)} / mj. • ${esc(c.equipment)}</p>
+ ${c.notes?`<p class="muted">${esc(c.notes)}</p>`:""}
+ <div class="actions">
+ <button class="btn secondary" onclick="clientForm('${c.id}')">Uredi</button>
+ <button class="btn danger" onclick="deleteClient('${c.id}')">Obriši</button>
+ </div></div>`).join(""):'<div class="empty">Nema klijenata.</div>';
+}
+
+function visitForm(){
+ closeForms();fillSelect("vClient");
+ document.getElementById("vDate").value=today();
+ document.getElementById("vWork").value="";
+ document.getElementById("vHours").value="";
+ document.getElementById("vNotes").value="";
+ document.getElementById("visitFormBox").classList.remove("hidden");
+}
+function saveVisit(){
+ const client=document.getElementById("vClient").value;
+ if(!client)return alert("Prvo dodaj i odaberi klijenta.");
+ db.visits.unshift({id:String(Date.now()),client,date:document.getElementById("vDate").value,work:document.getElementById("vWork").value,hours:document.getElementById("vHours").value,notes:document.getElementById("vNotes").value});
+ closeForms();save();
+}
+function renderVisits(){
+ document.getElementById("visitList").innerHTML=db.visits.length?db.visits.map(v=>`
+ <div class="card"><strong>${esc(clientName(v.client))}</strong>
+ <small>${esc(v.date)} • ${esc(v.hours||0)} h</small>
+ <p>${esc(v.work)}</p><p class="muted">${esc(v.notes)}</p>
+ <button class="btn danger" onclick="removeItem('visits','${v.id}')">Obriši</button></div>`).join(""):'<div class="empty">Nema evidentiranih čišćenja.</div>';
+}
+
+function waterForm(){
+ closeForms();fillSelect("wClient");
+ document.getElementById("wDate").value=today();
+ ["wPH","wChlorine","wAlk","wTemp","wNotes"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("waterFormBox").classList.remove("hidden");
+}
+function saveWater(){
+ const client=document.getElementById("wClient").value;
+ if(!client)return alert("Odaberi klijenta.");
+ db.water.unshift({id:String(Date.now()),client,date:document.getElementById("wDate").value,ph:document.getElementById("wPH").value,chlorine:document.getElementById("wChlorine").value,alk:document.getElementById("wAlk").value,temp:document.getElementById("wTemp").value,notes:document.getElementById("wNotes").value});
+ closeForms();save();
+}
+function renderWater(){
+ document.getElementById("waterList").innerHTML=db.water.length?db.water.map(w=>`
+ <div class="card"><strong>${esc(clientName(w.client))}</strong><small>${esc(w.date)}</small>
+ <p>pH: <b>${esc(w.ph||"—")}</b> • Klor: <b>${esc(w.chlorine||"—")} ppm</b></p>
+ <p class="muted">Alkalitet: ${esc(w.alk||"—")} ppm • Temperatura: ${esc(w.temp||"—")} °C</p>
+ <p class="muted">${esc(w.notes)}</p>
+ <button class="btn danger" onclick="removeItem('water','${w.id}')">Obriši</button></div>`).join(""):'<div class="empty">Nema mjerenja vode.</div>';
+}
+
+function financeForm(){
+ closeForms();fillSelect("fClient");
+ document.getElementById("fDate").value=today();
+ document.getElementById("fDescription").value="";
+ document.getElementById("fAmount").value="";
+ document.getElementById("financeFormBox").classList.remove("hidden");
+}
+function saveFinance(){
+ const amount=Number(document.getElementById("fAmount").value);
+ if(!(amount>0))return alert("Unesi ispravan iznos.");
+ db.finance.unshift({id:String(Date.now()),type:document.getElementById("fType").value,description:document.getElementById("fDescription").value,amount,date:document.getElementById("fDate").value,client:document.getElementById("fClient").value});
+ closeForms();save();
+}
+function renderFinance(){
+ document.getElementById("financeList").innerHTML=db.finance.length?db.finance.map(f=>`
+ <div class="item"><strong>${f.type==="income"?"Prihod":"Trošak"}: ${money(f.amount)}</strong>
+ <small>${esc(f.date)} • ${esc(f.description)} ${f.client?"• "+esc(clientName(f.client)):""}</small>
+ <button class="btn danger" style="margin-top:8px" onclick="removeItem('finance','${f.id}')">Obriši</button></div>`).join(""):'<div class="empty">Nema transakcija.</div>';
+}
+function removeItem(type,id){
+ if(!confirm("Obrisati zapis?"))return;
+ db[type]=db[type].filter(x=>x.id!==id);save();
+}
+
+function backup(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="VENEXT-backup-"+today()+".json";a.click();
+ URL.revokeObjectURL(url);
+}
+function restore(){
+ const file=document.getElementById("backupFile").files[0];
+ if(!file)return alert("Odaberi backup datoteku.");
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const data=JSON.parse(reader.result);
+ if(!data.clients||!data.visits||!data.water||!data.finance)throw Error();
+ if(!confirm("Uvoz će zamijeniti postojeće podatke. Nastaviti?"))return;
+ db=data;save();alert("Backup uspješno učitan.");
+ }catch(e){alert("Datoteka nije ispravna VENEXT kopija.");}
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(!confirm("Ovo će trajno obrisati sve podatke iz ove aplikacije. Jeste li sigurni?"))return;
+ if(!confirm("Posljednja potvrda: obrisati sve?"))return;
+ db={clients:[],visits:[],water:[],finance:[]};save();
+}
+
+function render(){
+ document.getElementById("sClients").textContent=db.clients.length;
+ document.getElementById("sVisits").textContent=db.visits.length;
+ const income=db.finance.filter(f=>f.type==="income").reduce((s,f)=>s+Number(f.amount),0);
+ const costs=db.finance.filter(f=>f.type==="cost").reduce((s,f)=>s+Number(f.amount),0);
+ document.getElementById("sIncome").textContent=money(income);
+ document.getElementById("sCosts").textContent=money(costs);
+ document.getElementById("fIncome").textContent=money(income);
+ document.getElementById("fCosts").textContent=money(costs);
+ renderClients();renderVisits();renderWater();renderFinance();
+ const recent=[...db.visits.map(v=>({date:v.date,label:"Čišćenje • "+clientName(v.client)})),...db.water.map(w=>({date:w.date,label:"Mjerenje • "+clientName(w.client)}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ document.getElementById("recent").innerHTML=recent.length?recent.map(x=>`<div class="item">${esc(x.label)}<small>${esc(x.date)}</small></div>`).join(""):"Još nema aktivnosti.";
+}
+load();render();
+</script>
+</body>
+</html>
