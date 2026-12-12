@@ -80,7 +80,7 @@ footer{text-align:center;color:#9aa5b5;font-size:11px;padding:22px}
 </nav>
 <main>
 <section id="home">
-<h2>Pregled poslovanja</h2><div class="card"><strong>${seasonLabel()}</strong><p class="muted">Prikazana cijena i procjena učestalosti koriste sezonske postavke klijenta. Ako zimska ili ljetna cijena nije unesena, koristi se osnovna cijena.</p></div><div class="card"><strong>Dosjei bazena</strong><p class="muted">U kartici svakog klijenta prati se zadnji posjet, starost vode, filtracijski medij i jamstvo opreme. Sljedeći posjet je procjena prema učestalosti, ne potvrđen termin.</p></div>
+<h2>Pregled poslovanja</h2><div class="card"><strong id="seasonMode">Zimski režim</strong><p class="muted">Prikazana cijena i procjena učestalosti koriste sezonske postavke klijenta. Ako zimska ili ljetna cijena nije unesena, koristi se osnovna cijena.</p></div><div class="card"><strong>Dosjei bazena</strong><p class="muted">U kartici svakog klijenta prati se zadnji posjet, starost vode, filtracijski medij i jamstvo opreme. Sljedeći posjet je procjena prema učestalosti, ne potvrđen termin.</p></div>
 <div class="stats">
 <div class="card stat"><span>Aktivni klijenti</span><strong id="sClients">0</strong></div>
 <div class="card stat"><span>Posjete ukupno</span><strong id="sVisits">0</strong></div>
@@ -491,6 +491,7 @@ function restore(){
 function clearData(){if(!confirm("Ovo briše sve klijente, raspored i evidencije. Jeste li napravili backup?"))return;if(!confirm("Posljednja potvrda: obrisati baš sve?"))return;db={clients:[],appointments:[],visits:[],water:[],services:[],finance:[],opportunities:[],inventory:[],routes:[]};save()}
 function renderReminders(){const e=$("serviceReminders");if(!e)return;const soon=(d)=>d&&((new Date(d+"T12:00:00")-new Date())/86400000)<=30;const rows=db.clients.filter(c=>soon(c.warrantyDate)||soon(c.nextService)).map(c=>`<div class="item"><b>${esc(c.name)}</b><small>${c.nextService?"Sljedeći servis: "+esc(c.nextService):""} ${c.warrantyDate?"· Jamstvo do: "+esc(c.warrantyDate):""}</small></div>`);e.innerHTML=rows.join("")||"Nema podsjetnika u sljedećih 30 dana."}
 function render(){
+ $("seasonMode").textContent=seasonLabel();
  fillSelect("routeClient");fillSelect("reportClient");
  $("sClients").textContent=db.clients.filter(c=>c.status!=="inactive").length;$("sVisits").textContent=db.visits.length;
  const inc=db.finance.filter(f=>f.type==="income").reduce((s,f)=>s+Number(f.amount),0),cost=db.finance.filter(f=>f.type==="cost").reduce((s,f)=>s+Number(f.amount),0);
