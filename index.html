@@ -71,7 +71,7 @@ footer{text-align:center;color:#9aa5b5;font-size:11px;padding:22px}
 <button data-tab="clients">Bazeni</button>
 <button data-tab="calendar">Raspored</button>
 <button data-tab="fieldwork">Terenski rad</button>
-<!-- service tab integrated into fieldwork -->
+<button data-tab="service">Servis</button>
 <button data-tab="finance">Financije</button>
 <button data-tab="opportunities">Prilike</button>
 <button data-tab="inventory">Zalihe</button>
@@ -178,43 +178,62 @@ footer{text-align:center;color:#9aa5b5;font-size:11px;padding:22px}
 </section>
 
 <section id="fieldwork" class="hidden">
-<div class="sectionhead"><h2>Terenski rad</h2><button class="btn" onclick="visitForm()">+ Novi posjet</button></div>
+<div class="sectionhead"><h2>Evidencija posjeta</h2><button class="btn" onclick="visitForm()">+ Posjet</button></div>
 <div id="visitFormBox" class="card hidden">
-<h3>Jedinstveni zapis posjeta</h3>
-<div class="actions"><button class="btn secondary" onclick="startVisitTimer()">▶ Start</button><button class="btn secondary" onclick="stopVisitTimer()">■ Stop</button><span id="timerStatus" class="pill">Timer nije pokrenut</span></div>
+<h3>Evidentiraj obavljeni rad</h3><div class="actions"><button class="btn secondary" onclick="startVisitTimer()">▶ Start</button><button class="btn secondary" onclick="stopVisitTimer()">■ Stop</button><span id="timerStatus" class="pill">Timer nije pokrenut</span></div>
 <label>Klijent / bazen</label><select id="vClient"></select>
 <label>Datum</label><input id="vDate" type="date">
 <label>Obavljeni radovi</label><textarea id="vWork" placeholder="Usisavanje, košarice, ispiranje filtera..."></textarea>
-<div class="formgrid"><div><label>Vrijeme rada (sati)</label><input id="vHours" type="number" step="0.25"></div><div><label>Napomene</label><input id="vNotes" placeholder="Dodatne napomene"></div></div>
-<h3>Mjerenje vode</h3>
 <div class="formgrid">
-<div><label>pH</label><input id="vPH" type="number" step="0.01" placeholder="7.2"></div>
-<div><label>Slobodni klor (ppm)</label><input id="vChlorine" type="number" step="0.1"></div>
-<div><label>Ukupni klor (ppm)</label><input id="vTotal" type="number" step="0.1"></div>
-<div><label>Alkalitet (ppm)</label><input id="vAlk" type="number"></div>
-<div><label>Sol (ppm)</label><input id="vSalt" type="number"></div>
-<div><label>Temperatura (°C)</label><input id="vTemp" type="number" step="0.1"></div>
+<div><label>Vrijeme rada (sati)</label><input id="vHours" type="number" step="0.25"></div>
+<div><label>Trošak materijala (€)</label><input id="vCost" type="number" step="0.01"></div>
 </div>
-<h3>Potrošnja kemikalija</h3>
-<p class="muted">Odaberi artikl i količinu. Potrošnja se skida sa zalihe tek nakon spremanja posjeta.</p>
-<div id="visitChemRows"></div><button class="btn secondary" type="button" onclick="addVisitChemRow()">+ Dodaj kemikaliju</button>
-<h3>Servis / popravak <span class="muted">(opcionalno)</span></h3>
-<label><input id="vHasService" type="checkbox" onchange="toggleVisitService()" style="width:auto"> Na ovom posjetu obavljen je servis</label>
-<div id="visitServiceFields" class="hidden">
-<label>Vrsta intervencije</label><select id="vServiceKind"><option>Kvar</option><option>Redovni servis</option><option>Zamjena dijela</option><option>Instalacija</option><option>Pregled</option><option>Ostalo</option></select>
-<label>Oprema</label><input id="vEquipment" placeholder="Pumpa, filter, robot, elektroliza soli...">
-<label>Opis problema i izvršenih radova</label><textarea id="vServiceDescription"></textarea>
-<label>Ugrađeni dijelovi / materijal</label><textarea id="vServiceParts" placeholder="Dio, količina ili napomena"></textarea>
-<label>Status</label><select id="vServiceStatus"><option>Riješeno</option><option>U tijeku</option><option>Otvoreno</option></select>
-</div>
-<label>Fotografije prije / poslije (maks. 2)</label><input id="vPhotos" type="file" accept="image/*" multiple>
-<button class="btn full" onclick="saveVisit()">Spremi cijeli posjet</button>
+<label>Napomene</label><textarea id="vNotes"></textarea><label>Fotografije prije / poslije (maks. 2, automatski smanjene)</label><input id="vPhotos" type="file" accept="image/*" multiple>
+<button class="btn full" onclick="saveVisit()">Spremi posjet</button>
 <button class="btn secondary full" style="margin-top:8px" onclick="closeForms()">Odustani</button>
 </div>
 <div id="visitList"></div>
+<div class="card" style="margin-top:16px"><div class="sectionhead"><h2>Mjerenje vode</h2><button class="btn" onclick="waterForm()">+ Mjerenje</button></div>
+<div id="waterFormBox" class="card hidden">
+<h3>Mjerenje i dodana kemija</h3>
+<label>Klijent / bazen</label><select id="wClient"></select>
+<label>Datum</label><input id="wDate" type="date">
+<div class="formgrid">
+<div><label>pH</label><input id="wPH" type="number" step="0.01" placeholder="7.2"></div>
+<div><label>Slobodni klor (ppm)</label><input id="wChlorine" type="number" step="0.1"></div>
+<div><label>Ukupni klor (ppm)</label><input id="wTotal" type="number" step="0.1"></div>
+<div><label>Alkalitet (ppm)</label><input id="wAlk" type="number"></div>
+<div><label>Sol (ppm)</label><input id="wSalt" type="number"></div>
+<div><label>Temperatura (°C)</label><input id="wTemp" type="number" step="0.1"></div>
+</div>
+<label>Dodana kemija i količina</label><textarea id="wChem" placeholder="Npr. pH minus 500 g, klor 200 g..."></textarea>
+<label>Napomene</label><textarea id="wNotes"></textarea>
+<button class="btn full" onclick="saveWater()">Spremi mjerenje</button>
+<button class="btn secondary full" style="margin-top:8px" onclick="closeForms()">Odustani</button>
+</div>
+<div id="waterList"></div>
+</div>
 </section>
 
-
+<section id="service" class="hidden">
+<div class="sectionhead"><h2>Servisi i kvarovi</h2><button class="btn" onclick="serviceForm()">+ Zapis</button></div>
+<div id="serviceFormBox" class="card hidden">
+<h3>Novi servisni zapis</h3>
+<label>Klijent / bazen</label><select id="sClient"></select>
+<label>Datum</label><input id="sDate" type="date">
+<label>Vrsta zapisa</label><select id="sKind"><option>Kvar</option><option>Redovni servis</option><option>Zamjena dijela</option><option>Instalacija</option><option>Ostalo</option></select>
+<label>Oprema</label><input id="sEquipment" placeholder="Pumpa, filter, solinator...">
+<label>Opis problema / radova</label><textarea id="sDescription"></textarea>
+<div class="formgrid">
+<div><label>Materijal (€)</label><input id="sMaterial" type="number" step="0.01"></div>
+<div><label>Rad (€)</label><input id="sLabor" type="number" step="0.01"></div>
+</div>
+<label>Status</label><select id="sStatus"><option>Otvoreno</option><option>U tijeku</option><option>Riješeno</option></select>
+<button class="btn full" onclick="saveService()">Spremi servis</button>
+<button class="btn secondary full" style="margin-top:8px" onclick="closeForms()">Odustani</button>
+</div>
+<div id="serviceList"></div>
+</section>
 
 <section id="finance" class="hidden">
 <h2>Financije i naplate</h2>
@@ -249,16 +268,16 @@ footer{text-align:center;color:#9aa5b5;font-size:11px;padding:22px}
 </section>
 
 
-<section id="inventory" class="hidden"><div class="sectionhead"><h2>Zalihe kemije i materijala</h2><p class="muted">Cijena se unosi za pakiranje, a u zalihi se vodi osnovna jedinica: tableta, kg, L ili ml.</p><button class="btn" onclick="inventoryForm()">+ Artikl</button></div>
-<button class="btn secondary" onclick="addStarterChemicals()">Dodaj početnih 6 kemikalija</button><div id="inventoryFormBox" class="card hidden"><h3>Novi artikl</h3><label>Naziv</label><input id="iName" placeholder="Klor, pH minus, sol..."><div class="formgrid"><div><label>Početna količina (osnovna jedinica)</label><input id="iQty" type="number" step="0.01"></div><div><label>Jedinica</label><select id="iUnit"><option>kg</option><option>l</option><option>kom</option><option>vreća</option><option>pakiranje</option></select></div><div><label>Veličina pakiranja u osnovnim jedinicama</label><input id="iPackSize" type="number" step="0.01" value="1"></div><div><label>Minimalna zaliha</label><input id="iMin" type="number" step="0.01"></div><div><label>Nabavna cijena pakiranja (€)</label><input id="iPrice" type="number" step="0.01"></div></div><div class="actions"><button class="btn" onclick="saveInventory()">Spremi</button><button class="btn secondary" onclick="closeForms()">Odustani</button></div></div><div id="inventoryList"></div></section>
+<section id="inventory" class="hidden"><div class="sectionhead"><h2>Zalihe kemije i materijala</h2><button class="btn" onclick="inventoryForm()">+ Artikl</button></div>
+<div id="inventoryFormBox" class="card hidden"><h3>Novi artikl</h3><label>Naziv</label><input id="iName" placeholder="Klor, pH minus, sol..."><div class="formgrid"><div><label>Količina</label><input id="iQty" type="number" step="0.01"></div><div><label>Jedinica</label><select id="iUnit"><option>kg</option><option>l</option><option>kom</option><option>vreća</option><option>pakiranje</option></select></div><div><label>Minimalna zaliha</label><input id="iMin" type="number" step="0.01"></div><div><label>Cijena po jedinici (€)</label><input id="iPrice" type="number" step="0.01"></div></div><div class="actions"><button class="btn" onclick="saveInventory()">Spremi</button><button class="btn secondary" onclick="closeForms()">Odustani</button></div></div><div id="inventoryList"></div></section>
 <section id="reports" class="hidden"><h2>Ruta i izvještaji</h2><div class="card"><h3>Dnevna ruta</h3><label>Datum</label><input id="routeDate" type="date" onchange="renderRoute()"><label>Dodaj bazen</label><select id="routeClient"></select><button class="btn full" onclick="addRouteStop()">Dodaj u rutu</button><div id="routeList"></div></div><div class="card"><h3>Godišnji pregled po bazenu</h3><label>Godina</label><input id="reportYear" type="number"><div id="annualReport"></div><button class="btn secondary full" onclick="printAnnualReport()">Ispiši / spremi PDF</button></div><div class="card"><h3>Izvještaj za klijenta</h3><label>Klijent</label><select id="reportClient" onchange="renderClientReport()"></select><div id="clientReport"></div><button class="btn secondary full" onclick="printClientReport()">Ispiši / spremi PDF</button></div></section>
 <section id="backup" class="hidden">
 <h2>Backup i postavke</h2>
 <div class="card">
 <h3>Sigurnosna kopija</h3>
-<p class="muted">Izvezi sve klijente, posjete, mjerenja, servise, zalihe i financije u JSON datoteku. Spremi je u Datoteke / iCloud Drive.</p>
+<p class="muted">Izvezi klijente, raspored, posjete, mjerenja vode, servise i financije u JSON datoteku. Spremi je u Datoteke / iCloud Drive.</p>
 <button class="btn full" onclick="backup()">Izvezi sigurnosnu kopiju</button>
-<label style="margin-top:18px">Uvezi klijente iz stare kopije (samo 25 klijenata)</label>
+<label style="margin-top:18px">Vrati postojeću kopiju</label>
 <input type="file" id="backupFile" accept=".json,application/json">
 <button class="btn secondary full" onclick="restore()">Uvezi sigurnosnu kopiju</button>
 </div>
@@ -276,22 +295,46 @@ footer{text-align:center;color:#9aa5b5;font-size:11px;padding:22px}
 </main>
 
 <script>
-const KEY="venext_manager_v2";
+const KEY="venext_manager_v1";
 let db={clients:[],appointments:[],visits:[],water:[],services:[],finance:[],opportunities:[],inventory:[],routes:[]};
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 const money=n=>Number(n||0).toLocaleString("hr-HR",{maximumFractionDigits:2})+" €";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function load(){
+const DB_NAME="venext_manager_storage";
+const DB_STORE="records";
+let saveQueue=Promise.resolve();
+function openStorage(){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window))return reject(new Error("IndexedDB nije dostupan"));
+  const req=indexedDB.open(DB_NAME,1);
+  req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(DB_STORE))d.createObjectStore(DB_STORE)};
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error||new Error("Otvaranje baze nije uspjelo"));
+  req.onblocked=()=>reject(new Error("Pohrana je blokirana"));
+ });
+}
+async function idbGet(key){const d=await openStorage();return new Promise((resolve,reject)=>{const tx=d.transaction(DB_STORE,"readonly"),r=tx.objectStore(DB_STORE).get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);tx.oncomplete=()=>d.close();tx.onerror=()=>{d.close();reject(tx.error)}})}
+async function idbPut(key,value){const d=await openStorage();return new Promise((resolve,reject)=>{const tx=d.transaction(DB_STORE,"readwrite");tx.objectStore(DB_STORE).put(value,key);tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>{const e=tx.error;d.close();reject(e)};tx.onabort=()=>{const e=tx.error;d.close();reject(e||new Error("Spremanje prekinuto"))}})}
+function normalizeDb(data){db={...db,...(data||{})};["clients","appointments","visits","water","services","finance","opportunities","inventory","routes"].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});}
+async function load(){
  try{
+  const saved=await idbGet("main");
+  if(saved){normalizeDb(saved);return;}
   const raw=localStorage.getItem(KEY);
-  if(raw){const old=JSON.parse(raw);db={...db,...old};}
-  ["clients","appointments","visits","water","services","finance","opportunities","inventory","routes"].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
- }catch(e){alert("Nije moguće pročitati lokalne podatke. Nemoj brisati podatke preglednika; provjeri imaš li backup.");}
+  if(raw){const old=JSON.parse(raw);normalizeDb(old);try{await idbPut("main",db);}catch(migrationError){console.warn("Migracija u IndexedDB nije uspjela",migrationError);}}
+ }catch(e){
+  try{const raw=localStorage.getItem(KEY);if(raw)normalizeDb(JSON.parse(raw));else throw e;}
+  catch(readError){alert("Ne mogu pristupiti lokalnoj pohrani. Nemoj brisati podatke preglednika; prvo napravi ili pronađi sigurnosnu kopiju.");}
+ }
 }
 function save(){
- try{localStorage.setItem(KEY,JSON.stringify(db));render();}
- catch(e){alert("Spremanje nije uspjelo. Napravi backup i provjeri slobodan prostor.");}
+ const snapshot=JSON.parse(JSON.stringify(db));
+ saveQueue=saveQueue.then(()=>idbPut("main",snapshot)).then(()=>{render();}).catch(e=>{
+  console.error("VENEXT save error",e);
+  alert("Spremanje nije uspjelo ni u proširenoj pohrani. Nemoj zatvarati aplikaciju. Izvezi backup ako je moguće.");
+ });
+ return saveQueue;
 }
 function clientName(id){return db.clients.find(c=>c.id===id)?.name||"Obrisani klijent";}
 function lastVisitDate(id){const v=db.visits.filter(x=>x.client===id&&x.date).sort((a,b)=>b.date.localeCompare(a.date))[0];return v?v.date:""}
@@ -380,38 +423,27 @@ function renderCalendar(){
 }
 function toggleAppointment(id){const a=db.appointments.find(x=>x.id===id);if(a)a.done=!a.done;save();renderCalendar()}
 function visitForm(){
- closeForms();fillSelect("vClient");$("vDate").value=today();["vWork","vHours","vNotes","vPH","vChlorine","vTotal","vAlk","vSalt","vTemp","vEquipment","vServiceDescription","vServiceParts"].forEach(id=>$(id).value="");$("vHasService").checked=false;toggleVisitService();$("visitChemRows").innerHTML="";addVisitChemRow();$("visitFormBox").classList.remove("hidden");
+ closeForms();fillSelect("vClient");$("vDate").value=today();["vWork","vHours","vCost","vNotes"].forEach(id=>$(id).value="");$("visitFormBox").classList.remove("hidden");
 }
-function addVisitChemRow(){
- const box=$("visitChemRows");if(!box)return;
- const row=document.createElement("div");row.className="formgrid visit-chem-row";row.style.marginBottom="8px";
- const opts=(db.inventory||[]).map(a=>`<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.unit||'jed.')}, stanje ${Number(a.qty||0)})</option>`).join("");
- row.innerHTML=`<div><label>Kemikalija</label><select class="vc-item"><option value="">Odaberi artikl</option>${opts}</select></div><div><label>Količina</label><input class="vc-qty" type="number" min="0" step="0.01" placeholder="0"></div>`;
- box.appendChild(row);
-}
-function toggleVisitService(){$("visitServiceFields").classList.toggle("hidden",!$("vHasService").checked)}
+async function compressPhoto(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,900/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",0.62))};img.onerror=reject;img.src=reader.result};reader.onerror=reject;reader.readAsDataURL(file)})}
 async function saveVisit(){
- const client=$("vClient").value;if(!client)return alert("Odaberi bazen.");
- const consumptions=[];
- document.querySelectorAll(".visit-chem-row").forEach(row=>{const item=row.querySelector(".vc-item").value,qty=Number(row.querySelector(".vc-qty").value||0);if(item&&qty>0)consumptions.push({item,qty})});
- for(const x of consumptions){const a=db.inventory.find(z=>z.id===x.item);if(!a)return alert("Odabrani artikl više ne postoji.");if(x.qty>Number(a.qty||0))return alert(`Nema dovoljno artikla ${a.name}. Stanje: ${a.qty} ${a.unit}.`)}
+ if(!$("vClient").value)return alert("Odaberi bazen.");
  const files=Array.from($("vPhotos").files||[]).slice(0,2);let photos=[];try{for(const f of files)photos.push(await compressPhoto(f))}catch(e){return alert("Fotografije nije moguće učitati. Posjet nije spremljen.")}
- const id=String(Date.now()),date=val("vDate")||today();
- const water={id:"w"+id,client,date,ph:val("vPH"),chlorine:val("vChlorine"),total:val("vTotal"),alk:val("vAlk"),salt:val("vSalt"),temp:val("vTemp"),chem:consumptions.map(x=>{const a=db.inventory.find(z=>z.id===x.item);return `${a.name}: ${x.qty} ${a.unit}`}).join(", "),notes:val("vNotes"),visitId:id};
- const hasWater=[water.ph,water.chlorine,water.total,water.alk,water.salt,water.temp].some(Boolean);
- const service=$("vHasService").checked?{id:"s"+id,client,date,kind:val("vServiceKind"),equipment:val("vEquipment"),description:val("vServiceDescription"),parts:val("vServiceParts"),status:val("vServiceStatus"),visitId:id}:null;
- const v={id,client,date,work:val("vWork"),hours:val("vHours"),notes:val("vNotes"),photos,water:hasWater?water:null,service,consumptions:consumptions.map(x=>{const a=db.inventory.find(z=>z.id===x.item);return {...x,name:a.name,unit:a.unit,unitPrice:Number(a.price||0)}})};
- // Atomic prevalidation above ensures stock cannot go negative.
- for(const x of consumptions){const a=db.inventory.find(z=>z.id===x.item);a.qty=Number(a.qty||0)-x.qty;a.history=a.history||[];a.history.push({date,change:-x.qty,reason:"Posjet "+clientName(client),visitId:id})}
- db.visits.unshift(v);if(hasWater)db.water.unshift(water);if(service)db.services.unshift(service);
- const chemicalCost=v.consumptions.reduce((n,x)=>n+x.qty*x.unitPrice,0);if(chemicalCost>0)db.finance.unshift({id:"fc"+id,type:"cost",description:"Potrošnja kemikalija – "+clientName(client),amount:chemicalCost,date,client});
+ const v={id:String(Date.now()),client:$("vClient").value,date:$("vDate").value,work:val("vWork"),hours:val("vHours"),cost:val("vCost"),notes:val("vNotes"),photos};
+ db.visits.unshift(v);if(Number(v.cost)>0)db.finance.unshift({id:String(Date.now()+1),type:"cost",description:"Materijal / trošak posjeta: "+clientName(v.client),amount:Number(v.cost),date:v.date,client:v.client});
  closeForms();save();
 }
-function visitPDF(id){const v=db.visits.find(x=>x.id===id);if(!v)return;const c=db.clients.find(x=>x.id===v.client)||{};const w=v.water||db.water.find(x=>x.visitId===id);const s=v.service||db.services.find(x=>x.visitId===id);const readings=w?`<h3>Mjerenje vode</h3><table>${[["pH",w.ph],["Slobodni klor",w.chlorine? w.chlorine+" ppm":""],["Ukupni klor",w.total],["Alkalitet",w.alk],["Sol",w.salt],["Temperatura",w.temp? w.temp+" °C":""]].filter(x=>x[1]).map(x=>`<tr><td>${x[0]}</td><td>${esc(x[1])}</td></tr>`).join("")}</table>`:"";const chem=(v.consumptions||[]).length?`<h3>Potrošene kemikalije</h3><ul>${v.consumptions.map(x=>`<li>${esc(x.name)} – ${x.qty} ${esc(x.unit)}</li>`).join("")}</ul>`:"";const svc=s?`<h3>Servisna intervencija</h3><p><b>${esc(s.kind)} – ${esc(s.equipment||"")}</b><br>${esc(s.description||"")}<br>${s.parts?"Dijelovi: "+esc(s.parts):""}<br>Status: ${esc(s.status||"")}</p>`:"";const pics=(v.photos||[]).map(x=>`<img src="${x}" style="max-width:45%;max-height:180px;object-fit:contain;margin:6px">`).join("");const html=`<h1>VENEXT</h1><p>Izvještaj o održavanju bazena</p><hr><p><b>Klijent:</b> ${esc(c.name||"")}<br><b>Lokacija:</b> ${esc(c.address||"")}<br><b>Datum:</b> ${esc(v.date||"")}<br><b>Trajanje:</b> ${esc(v.hours||"—")} h</p><h3>Obavljeni radovi</h3><p>${esc(v.work||"—")}</p>${readings}${chem}${svc}<h3>Napomene</h3><p>${esc(v.notes||"—")}</p>${pics}<hr><small>VENEXT · Pool maintenance & service</small>`;printHTML(html,"VENEXT – izvještaj o posjetu")}
 function renderVisits(){
- $("visitList").innerHTML=db.visits.length?db.visits.map(v=>{const w=v.water||db.water.find(x=>x.visitId===v.id),s=v.service||db.services.find(x=>x.visitId===v.id);return `<div class="card"><strong>${esc(clientName(v.client))}</strong><small>${esc(v.date)} · ${esc(v.hours||0)} h rada</small><p>${esc(v.work||"")}</p>${w?`<p>Voda: pH ${esc(w.ph||"—")} · klor ${esc(w.chlorine||"—")} ppm</p>`:""}${(v.consumptions||[]).length?`<p>Kemikalije: ${v.consumptions.map(x=>`${esc(x.name)} ${x.qty} ${esc(x.unit)}`).join(", ")}</p>`:""}${s?`<p><b>Servis:</b> ${esc(s.kind)} · ${esc(s.equipment||"")} · ${esc(s.description||"")}</p>`:""}${v.notes?`<p class="muted">${esc(v.notes)}</p>`:""}${v.photos?.length?`<div class="actions">${v.photos.map(p=>`<img src="${p}" style="width:110px;height:80px;object-fit:cover;border-radius:8px">`).join("")}</div>`:""}<div class="actions"><button class="btn secondary" onclick="visitPDF('${v.id}')">PDF za klijenta</button><button class="btn danger" onclick="removeVisit('${v.id}')">Obriši</button></div></div>`}).join(""):'<div class="empty">Još nema evidentiranih posjeta.</div>';
+ $("visitList").innerHTML=db.visits.length?db.visits.map(v=>`<div class="card"><strong>${esc(clientName(v.client))}</strong><small>${esc(v.date)} · ${esc(v.hours||0)} h rada</small><p>${esc(v.work)}</p>${v.cost?`<span class="pill orange">Trošak ${money(v.cost)}</span>`:""}${v.notes?`<p class="muted">${esc(v.notes)}</p>`:""}${v.photos?.length?`<div class="actions">${v.photos.map(p=>`<img src="${p}" style="width:110px;height:80px;object-fit:cover;border-radius:8px">`).join("")}</div>`:""}<button class="btn danger" onclick="removeItem('visits','${v.id}')">Obriši</button></div>`).join(""):'<div class="empty">Još nema evidentiranih posjeta.</div>';
 }
-function removeVisit(id){if(!confirm("Obrisati posjet? Zaliha se neće automatski vratiti; ispravak zalihe napravi zasebno."))return;db.visits=db.visits.filter(x=>x.id!==id);db.water=db.water.filter(x=>x.visitId!==id);db.services=db.services.filter(x=>x.visitId!==id);save()}
+function waterForm(){
+ closeForms();fillSelect("wClient");$("wDate").value=today();["wPH","wChlorine","wTotal","wAlk","wSalt","wTemp","wChem","wNotes"].forEach(id=>$(id).value="");$("waterFormBox").classList.remove("hidden");
+}
+function saveWater(){
+ if(!$("wClient").value)return alert("Odaberi bazen.");
+ db.water.unshift({id:String(Date.now()),client:$("wClient").value,date:$("wDate").value,ph:val("wPH"),chlorine:val("wChlorine"),total:val("wTotal"),alk:val("wAlk"),salt:val("wSalt"),temp:val("wTemp"),chem:val("wChem"),notes:val("wNotes")});
+ closeForms();save();
+}
 function renderWater(){
  $("waterList").innerHTML=db.water.length?db.water.map(w=>`<div class="card"><strong>${esc(clientName(w.client))}</strong><small>${esc(w.date)}</small><div class="kv"><div><span>pH</span><b>${esc(w.ph||"—")}</b></div><div><span>Slobodni klor</span><b>${esc(w.chlorine||"—")} ppm</b></div><div><span>Alkalitet</span><b>${esc(w.alk||"—")} ppm</b></div><div><span>Sol</span><b>${esc(w.salt||"—")} ppm</b></div></div>${w.chem?`<p><b>Dodana kemija:</b> ${esc(w.chem)}</p>`:""}${w.notes?`<p class="muted">${esc(w.notes)}</p>`:""}<button class="btn danger" onclick="removeItem('water','${w.id}')">Obriši</button></div>`).join(""):'<div class="empty">Nema mjerenja vode.</div>';
 }
@@ -449,13 +481,10 @@ let activeVisitTimer=null;
 
 function startVisitTimer(){activeVisitTimer=Date.now();const el=document.getElementById('timerStatus');if(el)el.textContent='Timer pokrenut';}
 function stopVisitTimer(){if(!activeVisitTimer)return alert('Timer nije pokrenut.');const hrs=(Date.now()-activeVisitTimer)/3600000;const f=document.getElementById('vHours');if(f)f.value=(Number(f.value||0)+hrs).toFixed(2);activeVisitTimer=null;const el=document.getElementById('timerStatus');if(el)el.textContent='Vrijeme dodano';}
-
-function addStarterChemicals(){const products=[{name:"Multi tablete",qty:0,unit:"kom",min:0,price:0,packSize:20,packPrice:0,pack:"5 kg / 20 tableta po 250 g"},{name:"Klor tablete",qty:0,unit:"kom",min:0,price:0,packSize:20,packPrice:0,pack:"5 kg / 20 tableta po 250 g"},{name:"Algicid",qty:0,unit:"L",min:0,price:0,packSize:5,packPrice:0,pack:"5 L"},{name:"pH minus granule",qty:0,unit:"kg",min:0,price:0,packSize:5,packPrice:0,pack:"5 kg"},{name:"Tekući pH minus",qty:0,unit:"L",min:0,price:0,packSize:25,packPrice:0,pack:"25 L"},{name:"Sol",qty:0,unit:"kg",min:0,price:0,packSize:25,packPrice:0,pack:"25 kg"}];for(const p of products)if(!db.inventory.some(x=>x.name===p.name))db.inventory.push({id:String(Date.now()+Math.random()),...p,history:[]});save();alert("Dodano je 6 vrsta kemikalija. Pakiranja su postavljena prema dogovoru. Odaberi „Uredi stanje / cijenu” na artiklu za unos početne količine i cijene pakiranja.")}
-function inventoryForm(){closeForms();['iName','iQty','iMin','iPrice'].forEach(x=>$(x).value='');$('iPackSize').value='1';$('inventoryFormBox').classList.remove('hidden')}
-function saveInventory(){if(!val('iName'))return alert('Unesi naziv artikla.');const pack=Number(val('iPackSize')||1),packPrice=Number(val('iPrice')||0);if(!(pack>0))return alert('Veličina pakiranja mora biti veća od nule.');db.inventory.push({id:String(Date.now()),name:val('iName'),qty:Number(val('iQty')||0),unit:val('iUnit'),min:Number(val('iMin')||0),price:packPrice/pack,packSize:pack,packPrice,history:[]});closeForms();save()}
-function editInventory(id){const a=db.inventory.find(x=>x.id===id);if(!a)return;const pack=Number(prompt("Veličina pakiranja u osnovnim jedinicama",a.packSize||1));if(!(pack>0))return alert("Neispravna veličina pakiranja.");const price=Number(prompt("Nabavna cijena cijelog pakiranja (€)",a.packPrice||0));if(price<0||!Number.isFinite(price))return alert("Neispravna cijena.");const qty=prompt("Trenutno stanje ("+a.unit+")",a.qty);if(qty===null)return;const n=Number(qty);if(n<0||!Number.isFinite(n))return alert("Neispravna količina.");a.packSize=pack;a.packPrice=price;a.price=price/pack;a.qty=n;save()}
+function inventoryForm(){closeForms();['iName','iQty','iMin','iPrice'].forEach(x=>$(x).value='');$('inventoryFormBox').classList.remove('hidden')}
+function saveInventory(){if(!val('iName'))return alert('Unesi naziv artikla.');db.inventory.push({id:String(Date.now()),name:val('iName'),qty:Number(val('iQty')||0),unit:val('iUnit'),min:Number(val('iMin')||0),price:Number(val('iPrice')||0),history:[]});closeForms();save()}
 function inventoryChange(id,sign){const a=db.inventory.find(x=>x.id===id);if(!a)return;const q=Number(prompt(sign<0?'Potrošnja ('+a.unit+')':'Ulaz ('+a.unit+')','1'));if(!(q>0))return;if(sign<0&&q>a.qty)return alert('Nema dovoljno na zalihi.');a.qty+=sign*q;a.history.push({date:today(),change:sign*q});save()}
-function renderInventory(){const e=$('inventoryList');if(!e)return;e.innerHTML=db.inventory.length?db.inventory.map(a=>`<div class="card"><div class="clienttitle"><b>${esc(a.name)}</b><span class="pill ${a.qty<=a.min?'orange':'green'}">${a.qty<=a.min?'Niska zaliha':'Na stanju'}</span></div><p>${a.qty} ${esc(a.unit)} · minimum ${a.min} ${esc(a.unit)} · vrijednost ${money(a.qty*a.price)}</p><div class="actions"><button class="btn secondary" onclick="editInventory('${a.id}')">Uredi stanje / cijenu</button><button class="btn secondary" onclick="inventoryChange('${a.id}',1)">+ Ulaz</button><button class="btn secondary" onclick="inventoryChange('${a.id}',-1)">− Potrošnja</button><button class="btn danger" onclick="removeItem('inventory','${a.id}')">Obriši</button></div></div>`).join(''):'<div class="empty">Nema artikala na zalihi.</div>'}
+function renderInventory(){const e=$('inventoryList');if(!e)return;e.innerHTML=db.inventory.length?db.inventory.map(a=>`<div class="card"><div class="clienttitle"><b>${esc(a.name)}</b><span class="pill ${a.qty<=a.min?'orange':'green'}">${a.qty<=a.min?'Niska zaliha':'Na stanju'}</span></div><p>${a.qty} ${esc(a.unit)} · minimum ${a.min} ${esc(a.unit)} · vrijednost ${money(a.qty*a.price)}</p><div class="actions"><button class="btn secondary" onclick="inventoryChange('${a.id}',1)">+ Ulaz</button><button class="btn secondary" onclick="inventoryChange('${a.id}',-1)">− Potrošnja</button><button class="btn danger" onclick="removeItem('inventory','${a.id}')">Obriši</button></div></div>`).join(''):'<div class="empty">Nema artikala na zalihi.</div>'}
 function addRouteStop(){const date=val('routeDate')||today(),id=val('routeClient');if(!id)return alert('Odaberi bazen.');let r=db.routes.find(x=>x.date===date);if(!r){r={id:String(Date.now()),date,stops:[]};db.routes.push(r)}if(!r.stops.includes(id))r.stops.push(id);save()}
 function routeShift(i,d){const r=db.routes.find(x=>x.date===(val('routeDate')||today()));if(!r||i+d<0||i+d>=r.stops.length)return;[r.stops[i],r.stops[i+d]]=[r.stops[i+d],r.stops[i]];save()}
 function renderRoute(){const e=$('routeList');if(!e)return;const r=db.routes.find(x=>x.date===(val('routeDate')||today()));e.innerHTML=r&&r.stops.length?r.stops.map((id,i)=>{const c=db.clients.find(x=>x.id===id);return c?`<div class="item"><b>${i+1}. ${esc(c.name)}</b><div class="actions"><button class="btn secondary" onclick="routeShift(${i},-1)">↑</button><button class="btn secondary" onclick="routeShift(${i},1)">↓</button><a class="btn green" target="_blank" href="${mapsLink(c)}">Navigacija</a></div></div>`:''}).join(''):'<p class="muted">Ruta nije složena.</p>'}
@@ -464,8 +493,7 @@ function renderAnnualReport(){const e=$('annualReport');if(!e)return;e.innerHTML
 function renderClientReport(){const e=$('clientReport');if(!e)return;const id=val('reportClient'),c=db.clients.find(x=>x.id===id);if(!c){e.innerHTML='Odaberi klijenta.';return;}const vs=db.visits.filter(x=>x.client===id).sort((a,b)=>b.date.localeCompare(a.date));const ws=db.water.filter(x=>x.client===id).sort((a,b)=>b.date.localeCompare(a.date));const ss=db.services.filter(x=>x.client===id).sort((a,b)=>b.date.localeCompare(a.date));e.innerHTML=`<h3>${esc(c.name)}</h3><p>${esc(c.address||'')}</p><h4>Posjeti</h4>${vs.map(v=>`<p>${esc(v.date)} – ${esc(v.work||'')}</p>`).join('')||'Nema posjeta'}<h4>Mjerenja vode</h4>${ws.map(w=>`<p>${esc(w.date)} · pH ${esc(w.ph||'—')} · klor ${esc(w.chlorine||'—')}</p>`).join('')||'Nema mjerenja'}<h4>Servisi</h4>${ss.map(v=>`<p>${esc(v.date)} · ${esc(v.kind)} · ${esc(v.description||'')}</p>`).join('')||'Nema servisa'}`}
 function printAnnualReport(){printReport('annualReport','VENEXT godišnji pregled')}
 function printClientReport(){if(!val('reportClient'))return alert('Odaberi klijenta.');printReport('clientReport','VENEXT izvještaj održavanja')}
-function printHTML(content,title){const w=window.open("","_blank");if(!w)return alert("Dopusti skočni prozor za ispis.");w.document.write(`<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{font:14px Arial;padding:24px;color:#222;max-width:800px;margin:auto}h1,h2,h3{color:#145c58}p{line-height:1.5}table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #ddd;padding:7px}</style></head><body>${content}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
-function printReport(id,title){printHTML(`<h2>${title}</h2>${$(id).innerHTML}`,title)}
+function printReport(id,title){const w=window.open('','_blank');if(!w)return alert('Dopusti skočni prozor za ispis.');w.document.write(`<html><head><title>${title}</title><style>body{font:14px Arial;padding:24px;color:#222}h2,h3{color:#145c58}p{padding:4px 0;border-bottom:1px solid #ddd}</style></head><body><h2>${title}</h2>${$(id).innerHTML}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
 
 function removeItem(type,id){if(!confirm("Obrisati ovaj zapis?"))return;db[type]=db[type].filter(x=>x.id!==id);save()}
 function backup(){
@@ -474,7 +502,15 @@ function backup(){
 }
 function restore(){
  const file=$("backupFile").files[0];if(!file)return alert("Prvo odaberi JSON backup datoteku.");
- const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.clients)||x.clients.length!==25)throw Error("Očekivano je 25 klijenata");const clients=x.clients.map(c=>({...c}));if(new Set(clients.map(c=>c.id)).size!==25)throw Error("Dupli ID klijenta");const msg=`Uvesti samo popis 25 klijenata?\n\nPosjeti, mjerenja, servisi, financije i zalihe počet će prazni.\nPostojeći podaci u ovoj novoj verziji bit će zamijenjeni.`;if(!confirm(msg))return;db={clients,appointments:[],visits:[],water:[],services:[],finance:[],opportunities:[],inventory:[],routes:[]};save();alert("Uspješno uvezeno 25 klijenata. Provjeri popis prije korištenja.");showTab("clients");}catch(e){alert("Uvoz nije uspio: "+e.message)}};r.readAsText(file);
+ const r=new FileReader();r.onload=async()=>{try{
+  const x=JSON.parse(r.result);
+  if(!Array.isArray(x.clients)||!Array.isArray(x.visits)||!Array.isArray(x.water)||!Array.isArray(x.finance))throw Error("Neispravan format");
+  const incoming={clients:x.clients,appointments:Array.isArray(x.appointments)?x.appointments:[],visits:x.visits,water:x.water,services:Array.isArray(x.services)?x.services:[],finance:x.finance,opportunities:Array.isArray(x.opportunities)?x.opportunities:[],inventory:Array.isArray(x.inventory)?x.inventory:[],routes:Array.isArray(x.routes)?x.routes:[]};
+  const msg=`Uvesti backup?\n\nKlijenti: ${incoming.clients.length}\nPosjeti: ${incoming.visits.length}\nMjerenja vode: ${incoming.water.length}\nServisi: ${incoming.services.length}\nFinancijske stavke: ${incoming.finance.length}\n\nPostojeći podaci bit će zamijenjeni. Prije uvoza napravit će se sigurnosna kopija trenutačnih podataka.`;
+  if(!confirm(msg))return;
+  try{await idbPut("pre_restore_backup",db);}catch(e){return alert("Ne mogu napraviti zaštitnu kopiju postojećih podataka. Uvoz je zaustavljen.")}
+  db=incoming;await save();alert(`Backup uspješno učitan: ${db.clients.length} klijenata.`);
+ }catch(e){alert("Datoteka nije ispravna VENEXT sigurnosna kopija.")}};r.readAsText(file);
 }
 function clearData(){if(!confirm("Ovo briše sve klijente, raspored i evidencije. Jeste li napravili backup?"))return;if(!confirm("Posljednja potvrda: obrisati baš sve?"))return;db={clients:[],appointments:[],visits:[],water:[],services:[],finance:[],opportunities:[],inventory:[],routes:[]};save()}
 function renderReminders(){const e=$("serviceReminders");if(!e)return;const soon=(d)=>d&&((new Date(d+"T12:00:00")-new Date())/86400000)<=30;const rows=db.clients.filter(c=>soon(c.warrantyDate)||soon(c.nextService)).map(c=>`<div class="item"><b>${esc(c.name)}</b><small>${c.nextService?"Sljedeći servis: "+esc(c.nextService):""} ${c.warrantyDate?"· Jamstvo do: "+esc(c.warrantyDate):""}</small></div>`);e.innerHTML=rows.join("")||"Nema podsjetnika u sljedećih 30 dana."}
@@ -484,14 +520,14 @@ function render(){
  $("sClients").textContent=db.clients.filter(c=>c.status!=="inactive").length;$("sVisits").textContent=db.visits.length;
  const inc=db.finance.filter(f=>f.type==="income").reduce((s,f)=>s+Number(f.amount),0),cost=db.finance.filter(f=>f.type==="cost").reduce((s,f)=>s+Number(f.amount),0);
  $("sIncome").textContent=money(inc);$("sCosts").textContent=money(cost);$("fIncome").textContent=money(inc);$("fCosts").textContent=money(cost);
- renderClients();renderCalendar();renderVisits();renderWater();renderFinance();renderOpportunities();renderInventory();renderRoute();renderAnnualReport();renderClientReport();renderReminders();
+ renderClients();renderCalendar();renderVisits();renderWater();renderServices();renderFinance();renderOpportunities();renderInventory();renderRoute();renderAnnualReport();renderClientReport();renderReminders();
  const upcoming=db.appointments.filter(a=>!a.done&&a.date>=today()).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))).slice(0,5);
  $("homeUpcoming").innerHTML=upcoming.length?upcoming.map(a=>`<div class="item"><strong>${esc(a.date)} ${esc(a.time||"")} · ${esc(clientName(a.client))}</strong><small>${esc(a.task||"Planirani obilazak")}</small></div>`).join(""):"Nema planiranih obilazaka.";
  const recent=[...db.visits.map(v=>({date:v.date,label:"Posjet · "+clientName(v.client)})),...db.water.map(w=>({date:w.date,label:"Mjerenje vode · "+clientName(w.client)})),...db.services.map(s=>({date:s.date,label:"Servis · "+clientName(s.client)}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
  $("recent").innerHTML=recent.length?recent.map(x=>`<div class="item"><strong>${esc(x.label)}</strong><small>${esc(x.date)}</small></div>`).join(""):"Još nema aktivnosti.";
 }
 $("calendarDate").value=today();
-load();if($("routeDate"))$("routeDate").value=today();if($("reportYear"))$("reportYear").value=new Date().getFullYear();fillSelect("routeClient");fillSelect("reportClient");render();
+(async()=>{await load();if($("routeDate"))$("routeDate").value=today();if($("reportYear"))$("reportYear").value=new Date().getFullYear();fillSelect("routeClient");fillSelect("reportClient");render();})();
 </script>
 </body>
 </html>
